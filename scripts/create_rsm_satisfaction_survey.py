@@ -9,7 +9,8 @@ Actor: rsm.admin. Password from RSM_ADMIN_PASSWORD, otherwise the segment-swap
 seed (rsm.admin → admin.rsm).
 
 The run is identified and open to the whole company, so employees fill it
-after they sign in to the Forms portal. There is no public link.
+after they sign in to the Forms portal. Name and employee ID come from that
+login. There is no public link.
 """
 
 from __future__ import annotations
@@ -470,8 +471,6 @@ def build() -> dict:
         bucket.append({"id": uid(), "type": "QUESTION", "questionId": qid})
 
     identity = [
-        ("employee_name", "Employee name", "የሰራተኛ ስም", "Maqaa hojjetaa", True),
-        ("employee_id", "Employee ID", "የሰራተኛ መለያ", "Koodii hojjetaa", True),
         ("department", "Employee department", "የሰራተኛ ክፍል", "Kutaa hojii", True),
         ("reporting_manager", "Reporting manager", "ሪፖርት የሚደረግለት ኃላፊ", "Hoggansa itti gabaasitan", True),
         ("email", "Email address", "ኢሜይል አድራሻ", "Teessoo imeelii", False),
@@ -509,6 +508,18 @@ def build() -> dict:
         )
         feedback.append({"id": uid(), "type": "QUESTION", "questionId": qid})
 
+    add(
+        feedback,
+        *question(
+            "overall_remarks",
+            "LONG_TEXT",
+            "Overall remarks",
+            "አጠቃላይ አስተያየት",
+            "Yaada waliigalaa",
+            False,
+        ),
+    )
+
     intro_en = (
         "<p>Please complete all required details. Rate each statement: "
         "1 Strongly disagree, 2 Disagree, 3 Average, 4 Agree, 5 Strongly agree.</p>"
@@ -527,6 +538,7 @@ def build() -> dict:
             "contentLocales": ["en", "am", "om"],
             "issuingBodyTitle": "Raval Steel Manufacturing",
             "introductionHtml": intro_en,
+            "identitySource": "SESSION",
             "i18n": {
                 "am": {"issuingBodyTitle": "Raval Steel Manufacturing", "introductionHtml": intro_am},
                 "om": {"issuingBodyTitle": "Raval Steel Manufacturing", "introductionHtml": intro_om},
